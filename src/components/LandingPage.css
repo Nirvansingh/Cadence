@@ -12,32 +12,35 @@
   --lp-text-secondary: #cbd5e1;
   --lp-text-muted: #94a3b8;
   
-  /* Curated Human Palette (Linear / Stripe / Supabase Standards) */
+  /* Disciplined 3-Color Model: Main Dark (#0c0e12) + Grayscale + 1 Signature Accent (#10b981) */
   --lp-emerald: #10b981;
   --lp-emerald-subtle: rgba(16, 185, 129, 0.10);
   --lp-emerald-border: rgba(16, 185, 129, 0.24);
-  --lp-indigo: #6366f1;
-  --lp-indigo-subtle: rgba(99, 102, 241, 0.10);
-  --lp-indigo-border: rgba(99, 102, 241, 0.24);
-  --lp-sky: #0ea5e9;
-  --lp-sky-subtle: rgba(14, 165, 233, 0.10);
-  --lp-sky-border: rgba(14, 165, 233, 0.24);
-  --lp-amber: #f59e0b;
-  --lp-amber-subtle: rgba(245, 158, 11, 0.10);
-  --lp-amber-border: rgba(245, 158, 11, 0.24);
-  --lp-rose: #f43f5e;
-  --lp-rose-subtle: rgba(244, 63, 94, 0.10);
-  --lp-rose-border: rgba(244, 63, 94, 0.24);
-  --lp-violet: #8b5cf6;
-  --lp-violet-subtle: rgba(139, 92, 246, 0.10);
-  --lp-violet-border: rgba(139, 92, 246, 0.24);
-  --lp-teal: #14b8a6;
-  --lp-teal-subtle: rgba(20, 184, 166, 0.10);
 
-  /* Legacy aliases for compatibility */
+  /* Unified single accent mapping */
   --lp-sage: #10b981;
   --lp-sage-subtle: rgba(16, 185, 129, 0.10);
   --lp-sage-border: rgba(16, 185, 129, 0.24);
+  --lp-accent: #10b981;
+  --lp-accent-subtle: rgba(16, 185, 129, 0.10);
+  --lp-accent-border: rgba(16, 185, 129, 0.24);
+  --lp-sky: #10b981;
+  --lp-sky-subtle: rgba(16, 185, 129, 0.10);
+  --lp-sky-border: rgba(16, 185, 129, 0.24);
+  --lp-amber: #10b981;
+  --lp-amber-subtle: rgba(16, 185, 129, 0.10);
+  --lp-amber-border: rgba(16, 185, 129, 0.24);
+  --lp-indigo: #10b981;
+  --lp-indigo-subtle: rgba(16, 185, 129, 0.10);
+  --lp-indigo-border: rgba(16, 185, 129, 0.24);
+  --lp-rose: #cbd5e1;
+  --lp-rose-subtle: rgba(255, 255, 255, 0.06);
+  --lp-rose-border: rgba(255, 255, 255, 0.16);
+  --lp-violet: #10b981;
+  --lp-violet-subtle: rgba(16, 185, 129, 0.10);
+  --lp-violet-border: rgba(16, 185, 129, 0.24);
+  --lp-teal: #10b981;
+  --lp-teal-subtle: rgba(16, 185, 129, 0.10);
 
   --scroll-y: 0px;
   --scroll-ratio: 0;
@@ -51,7 +54,7 @@
   overflow-x: hidden;
   background-color: var(--lp-bg);
   color: var(--lp-text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   display: flex;
@@ -103,7 +106,7 @@
   left: 0;
   height: 1.5px;
   width: 100%;
-  background: linear-gradient(90deg, var(--lp-sage), #38bdf8);
+  background: var(--lp-emerald);
   transform-origin: left;
   transform: scaleX(var(--scroll-ratio, 0));
   transition: transform 60ms linear;
@@ -236,12 +239,86 @@
   transform: translateY(-1px);
 }
 
-/* Hero Section */
+/* Hero Section (Asymmetric Editorial Architecture) */
 .lp-hero-section {
-  max-width: 980px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 72px 24px 48px;
+  padding: 64px 24px 44px;
   width: 100%;
+}
+
+.lp-hero-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .lp-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+.lp-hero-spec-card {
+  background-color: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  border-radius: 6px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lp-spec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--lp-border);
+  padding-bottom: 12px;
+}
+
+.lp-spec-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--lp-emerald);
+  text-transform: uppercase;
+}
+
+.lp-spec-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--lp-text-muted);
+}
+
+.lp-spec-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border-bottom: 1px solid var(--lp-border-subtle);
+  padding-bottom: 10px;
+}
+
+.lp-spec-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.lp-spec-key {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--lp-text-muted);
+  text-transform: uppercase;
+}
+
+.lp-spec-val {
+  font-size: 12.5px;
+  color: var(--lp-text-primary);
+  font-weight: 500;
 }
 
 .lp-hero-eyebrow {
@@ -293,13 +370,12 @@
   border-radius: 4px;
   cursor: pointer;
   text-decoration: none;
-  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease, box-shadow 160ms ease;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease, border-color 160ms ease;
 }
 
 .lp-btn-hero-primary:hover {
   background-color: #ffffff;
   transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.15);
 }
 
 .lp-btn-hero-secondary {
@@ -516,43 +592,22 @@
   padding: 24px;
   display: flex;
   flex-direction: column;
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background-color 180ms ease;
 }
 
 .lp-bento-card:hover {
   transform: translateY(-3px);
   border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  background-color: var(--lp-surface-hover);
 }
 
-.lp-bento-card.accent-sky:hover {
-  border-color: var(--lp-sky-border);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 30px rgba(14, 165, 233, 0.12);
-}
-
-.lp-bento-card.accent-emerald:hover {
-  border-color: var(--lp-emerald-border);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 30px rgba(16, 185, 129, 0.12);
-}
-
-.lp-bento-card.accent-indigo:hover {
-  border-color: var(--lp-indigo-border);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 30px rgba(99, 102, 241, 0.12);
-}
-
-.lp-bento-card.accent-amber:hover {
-  border-color: var(--lp-amber-border);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 30px rgba(245, 158, 11, 0.12);
-}
-
-.lp-bento-card.accent-rose:hover {
-  border-color: var(--lp-rose-border);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 30px rgba(244, 63, 94, 0.12);
-}
-
+.lp-bento-card.accent-emerald:hover,
+.lp-bento-card.accent-sky:hover,
+.lp-bento-card.accent-indigo:hover,
+.lp-bento-card.accent-amber:hover,
+.lp-bento-card.accent-rose:hover,
 .lp-bento-card.accent-violet:hover {
-  border-color: var(--lp-violet-border);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 30px rgba(139, 92, 246, 0.12);
+  border-color: var(--lp-emerald-border);
 }
 
 .lp-bento-span-2 {
@@ -839,8 +894,8 @@
 }
 
 .lp-pricing-card.featured {
-  border-color: var(--lp-sage-border);
-  background: linear-gradient(180deg, rgba(122, 154, 130, 0.06) 0%, var(--lp-surface) 100%);
+  border-color: var(--lp-emerald-border);
+  background-color: var(--lp-surface);
 }
 
 .lp-price-val {
@@ -916,7 +971,7 @@
 /* Final Conversion CTA Card */
 .lp-final-cta-card {
   width: 100%;
-  background: linear-gradient(180deg, var(--lp-surface) 0%, rgba(18, 21, 27, 0.7) 100%);
+  background-color: var(--lp-surface);
   border: 1px solid var(--lp-border);
   border-radius: 8px;
   padding: 56px 24px;
@@ -926,7 +981,6 @@
   align-items: center;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
 }
 
 .lp-final-cta-card::before {
@@ -937,7 +991,7 @@
   transform: translateX(-50%);
   width: 60%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--lp-sage), transparent);
+  background-color: var(--lp-border);
 }
 
 /* Responsiveness */
@@ -976,6 +1030,29 @@
   }
   .lp-btn-hero-primary, .lp-btn-hero-secondary {
     justify-content: center;
+  }
+
+  /* Ensure 44px+ touch targets on mobile for WCAG 2.1 compliance */
+  .lp-header .lp-btn-primary,
+  .lp-btn-hero-primary,
+  .lp-btn-hero-secondary,
+  .lp-btn-hero-text,
+  .lp-workbench-tab,
+  .lp-btn-ghost,
+  .lp-footer-link,
+  .lp-pricing-card button,
+  .lp-final-cta-card button,
+  .lp-nav-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .lp-bento-card button,
+  .lp-workbench-body button {
+    min-height: 44px;
   }
   .lp-footer-content {
     flex-direction: column;

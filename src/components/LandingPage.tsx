@@ -265,45 +265,63 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* Main Landmark for Accessibility (WCAG 2.1) */}
       <main id="main-content">
-        {/* Hero Section */}
+        {/* Hero Section (Asymmetric Editorial Architecture) */}
         <section className="lp-hero-section">
-          <div className="lp-hero-eyebrow">
-            Freshly Launched • Ready to Serve
-          </div>
+          <div className="lp-hero-grid">
+            <div>
+              <div className="lp-hero-eyebrow">
+                Freshly Launched • Open-Source Learning Runtime
+              </div>
 
-          <h1 className="lp-hero-title">
-            A quiet, simple workspace for your study and daily routines.
-          </h1>
+              <h1 className="lp-hero-title">
+                A quiet, simple workspace for your study and daily routines.
+              </h1>
 
-          <p className="lp-hero-lead">
-            Cadence brings together your class timetable, daily habits, focus timer, tasks, and notes in one fast, private app. No ads, no tracking, and it works completely offline. We have just started and are ready to help you study with peace of mind.
-          </p>
+              <p className="lp-hero-lead">
+                Cadence unites your schedule, daily habits, focus timer, tasks, and notes in an offline, zero-tracking workspace for focused study.
+              </p>
 
-          <div className="lp-hero-cta-group">
-            <button onClick={onExploreDirectly} className="lp-btn-hero-primary">
-              <span>Open Web Workspace</span>
-              <ArrowRight size={15} />
-            </button>
+              <div className="lp-hero-cta-group">
+                <button onClick={onExploreDirectly} className="lp-btn-hero-primary">
+                  <span>Open Web Workspace</span>
+                  <ArrowRight size={15} />
+                </button>
 
-            {onOpenAuth && (
-              <button onClick={onOpenAuth} className="lp-btn-hero-secondary">
-                <span>Sign In / Sync</span>
-              </button>
-            )}
+                {onOpenAuth && (
+                  <button onClick={onOpenAuth} className="lp-btn-hero-secondary">
+                    <span>Sign In / Sync</span>
+                  </button>
+                )}
+              </div>
 
-            <a 
-              href="https://github.com/Nirvansingh/Cadence" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="lp-btn-hero-text"
-            >
-              <GithubIcon size={14} />
-              <span>GitHub ↗</span>
-            </a>
-          </div>
+              <div className="lp-hero-footnote">
+                Free & open source under MIT • 100% on-device • Source code on GitHub
+              </div>
+            </div>
 
-          <div className="lp-hero-footnote">
-            Free & open source under MIT • 100% client-side • Early Adopter Release
+            {/* Asymmetric Technical Spec Card */}
+            <div className="lp-hero-spec-card">
+              <div className="lp-spec-header">
+                <span className="lp-spec-title">RUNTIME SPECIFICATION</span>
+                <span className="lp-spec-badge">ZERO TELEMETRY</span>
+              </div>
+              <div className="lp-spec-row">
+                <span className="lp-spec-key">01 / LOCAL STORAGE</span>
+                <span className="lp-spec-val">100% on-device execution with JSON backup</span>
+              </div>
+              <div className="lp-spec-row">
+                <span className="lp-spec-key">02 / AUDIO SYNTHESIS</span>
+                <span className="lp-spec-val">Web Audio API procedural sound (0 KB MP3s)</span>
+              </div>
+              <div className="lp-spec-row">
+                <span className="lp-spec-key">03 / CALENDAR SYNC</span>
+                <span className="lp-spec-val">RFC 5545 standard .ics file generation</span>
+              </div>
+              <div className="lp-spec-row">
+                <span className="lp-spec-key">04 / STUDENT TOOLS</span>
+                <span className="lp-spec-val">Course GPA, CS radix, scientific symbols</span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -330,21 +348,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => setActiveTab('habits')}
               className={`lp-workbench-tab ${activeTab === 'habits' ? 'active' : ''}`}
             >
-              <CheckCircle2 size={13} color="var(--lp-amber)" />
+              <CheckCircle2 size={13} color="var(--lp-emerald)" />
               <span>Habits & Streaks</span>
             </button>
             <button
               onClick={() => setActiveTab('timetable')}
               className={`lp-workbench-tab ${activeTab === 'timetable' ? 'active' : ''}`}
             >
-              <Calendar size={13} color="var(--lp-sky)" />
+              <Calendar size={13} color="var(--lp-text-primary)" />
               <span>24h Timetable</span>
             </button>
             <button
               onClick={() => setActiveTab('focus')}
               className={`lp-workbench-tab ${activeTab === 'focus' ? 'active' : ''}`}
             >
-              <Clock size={13} color="var(--lp-sage)" />
+              <Clock size={13} color="var(--lp-emerald)" />
               <span>Focus & Audio</span>
             </button>
             <button
@@ -358,7 +376,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => setActiveTab('notes')}
               className={`lp-workbench-tab ${activeTab === 'notes' ? 'active' : ''}`}
             >
-              <BookOpen size={13} color="#df7283" />
+              <BookOpen size={13} color="var(--lp-text-secondary)" />
               <span>STEM Notes</span>
             </button>
             <button
@@ -861,10 +879,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* Editorial Core Features */}
       <section className="lp-section">
         <div className="lp-section-header">
-          <div className="lp-section-index">CORE CAPABILITIES</div>
+          <div className="lp-section-index">WHAT YOU CAN USE</div>
           <h2 className="lp-section-title">Designed for how students actually study</h2>
           <p className="lp-section-desc">
-            No bloated enterprise sprint planning. Just direct, reliable tools for lecture schedules, problem sets, and daily study blocks.
+            Direct, reliable tools for lecture schedules, problem sets, and daily study blocks without enterprise bloat.
           </p>
         </div>
 
@@ -878,7 +896,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <h3 className="lp-editorial-heading">Class Schedule & Calendar Sync</h3>
               </div>
               <div className="lp-card-metric" style={{ marginBottom: 0 }}>
-                <Calendar size={13} strokeWidth={1.5} color="var(--lp-sky)" />
+                <Calendar size={13} strokeWidth={1.5} color="var(--lp-emerald)" />
                 <span>RFC 5545 .ics Spec</span>
               </div>
             </div>
@@ -888,13 +906,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div style={{ width: '22%', backgroundColor: 'rgba(255,255,255,0.02)', borderRight: '1px solid var(--lp-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '9.5px', color: 'var(--lp-text-muted)', fontFamily: 'JetBrains Mono' }}>
                 Sleep (00-06)
               </div>
-              <div style={{ width: '20%', backgroundColor: 'rgba(100, 149, 170, 0.18)', borderRight: '1px solid var(--lp-sky)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: 'var(--lp-sky)', fontWeight: 500 }}>
+              <div style={{ width: '20%', backgroundColor: 'rgba(16, 185, 129, 0.12)', borderRight: '1px solid var(--lp-emerald)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: 'var(--lp-emerald)', fontWeight: 500 }}>
                 CHEM-202 (08:30)
               </div>
-              <div style={{ width: '22%', backgroundColor: 'rgba(122, 154, 130, 0.18)', borderRight: '1px solid var(--lp-sage)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: 'var(--lp-sage)', fontWeight: 500 }}>
+              <div style={{ width: '22%', backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRight: '1px solid var(--lp-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: 'var(--lp-text-primary)', fontWeight: 500 }}>
                 MATH-201 (11:00)
               </div>
-              <div style={{ width: '18%', backgroundColor: 'rgba(194, 155, 104, 0.18)', borderRight: '1px solid var(--lp-amber)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: 'var(--lp-amber)', fontWeight: 500 }}>
+              <div style={{ width: '18%', backgroundColor: 'rgba(255, 255, 255, 0.04)', borderRight: '1px solid var(--lp-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: 'var(--lp-text-secondary)', fontWeight: 500 }}>
                 Lab (14:00)
               </div>
               <div style={{ width: '18%', backgroundColor: 'rgba(255,255,255,0.02)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '9.5px', color: 'var(--lp-text-muted)', fontFamily: 'JetBrains Mono' }}>
@@ -1020,9 +1038,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   fontSize: '11px',
                   fontFamily: 'JetBrains Mono',
                   borderRadius: '3px',
-                  border: `1px solid ${activeNoise === 'rain' ? 'var(--lp-sky)' : 'var(--lp-border)'}`,
-                  backgroundColor: activeNoise === 'rain' ? 'rgba(100, 149, 170, 0.15)' : 'var(--lp-bg)',
-                  color: activeNoise === 'rain' ? 'var(--lp-sky)' : 'var(--lp-text-secondary)',
+                  border: `1px solid ${activeNoise === 'rain' ? 'var(--lp-emerald)' : 'var(--lp-border)'}`,
+                  backgroundColor: activeNoise === 'rain' ? 'var(--lp-emerald-subtle)' : 'var(--lp-bg)',
+                  color: activeNoise === 'rain' ? 'var(--lp-emerald)' : 'var(--lp-text-secondary)',
                   cursor: 'pointer',
                   transition: 'all 160ms cubic-bezier(0.16, 1, 0.3, 1)'
                 }}
@@ -1110,11 +1128,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', margin: '8px 0 14px' }}>
               <div style={{ padding: '6px 8px', backgroundColor: 'var(--lp-bg)', border: '1px solid var(--lp-border)', borderRadius: '3px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: '11px', color: 'var(--lp-text-primary)' }}>Physics Lab Set</span>
-                <span style={{ fontSize: '9px', color: '#f43f5e', fontFamily: 'JetBrains Mono' }}>URGENT</span>
+                <span style={{ fontSize: '9px', color: 'var(--lp-text-muted)', fontFamily: 'JetBrains Mono' }}>URGENT</span>
               </div>
               <div style={{ padding: '6px 8px', backgroundColor: 'var(--lp-bg)', border: '1px solid var(--lp-border)', borderRadius: '3px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: '11px', color: 'var(--lp-text-primary)' }}>Binary Search Trees</span>
-                <span style={{ fontSize: '9px', color: 'var(--lp-amber)', fontFamily: 'JetBrains Mono' }}>HIGH</span>
+                <span style={{ fontSize: '9px', color: 'var(--lp-emerald)', fontFamily: 'JetBrains Mono' }}>HIGH</span>
               </div>
             </div>
 
@@ -1132,7 +1150,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <h3 className="lp-editorial-heading">Markdown & Scientific Palette</h3>
               </div>
               <div className="lp-card-metric" style={{ marginBottom: 0 }}>
-                <BookOpen size={13} strokeWidth={1.5} color="#df7283" />
+                <BookOpen size={13} strokeWidth={1.5} color="var(--lp-emerald)" />
                 <span>{copiedSymbol ? `Copied '${copiedSymbol}' to clipboard!` : 'Click symbol to copy'}</span>
               </div>
             </div>
@@ -1145,13 +1163,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={() => handleCopySymbol(sym)}
                   title={`Click to copy ${sym}`}
                   style={{
-                    padding: '4px 8px',
-                    backgroundColor: copiedSymbol === sym ? 'var(--lp-sage-subtle)' : 'var(--lp-bg)',
-                    border: `1px solid ${copiedSymbol === sym ? 'var(--lp-sage)' : 'var(--lp-border)'}`,
+                    padding: '6px 10px',
+                    minWidth: '36px',
+                    minHeight: '36px',
+                    backgroundColor: copiedSymbol === sym ? 'var(--lp-emerald-subtle)' : 'var(--lp-bg)',
+                    border: `1px solid ${copiedSymbol === sym ? 'var(--lp-emerald)' : 'var(--lp-border)'}`,
                     borderRadius: '3px',
-                    fontSize: '11px',
+                    fontSize: '12px',
                     fontFamily: 'JetBrains Mono',
-                    color: copiedSymbol === sym ? 'var(--lp-sage)' : 'var(--lp-text-primary)',
+                    color: copiedSymbol === sym ? 'var(--lp-emerald)' : 'var(--lp-text-primary)',
                     cursor: 'pointer',
                     transition: 'all 160ms cubic-bezier(0.16, 1, 0.3, 1)'
                   }}
@@ -1173,7 +1193,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* Global Community & Academic Adoption */}
       <section className="lp-section">
         <div className="lp-section-header">
-          <div className="lp-section-index">GLOBAL COMMUNITY</div>
+          <div className="lp-section-index">STUDENT PERSPECTIVES</div>
           <h2 className="lp-section-title">Adopted by students and researchers worldwide</h2>
           <p className="lp-section-desc">
             From undergraduate engineering lecture halls to graduate research labs, Cadence provides a reliable, distraction-free daily workspace.
@@ -1236,10 +1256,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* Pricing: Tiered Anchor Highlight + Comparison Matrix Table (Linear & Stripe Standard) */}
       <section className="lp-section">
         <div className="lp-section-header">
-          <div className="lp-section-index">PRICING & COMPARISON</div>
+          <div className="lp-section-index">COST & APP COMPARISON</div>
           <h2 className="lp-section-title">Free & open source forever. No subscriptions.</h2>
           <p className="lp-section-desc">
-            Cadence has zero artificial paywalls. All student capabilities are unlocked out of the box.
+            Cadence is completely free with zero paywalls and every feature available from day one.
           </p>
         </div>
 
@@ -1349,7 +1369,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* Product Manifesto */}
       <section className="lp-section">
         <div className="lp-section-header">
-          <div className="lp-section-index">OUR GOAL</div>
+          <div className="lp-section-index">WHY WE BUILT THIS</div>
           <h2 className="lp-section-title">A Fast, Quiet Tool for Learning</h2>
         </div>
 
@@ -1369,7 +1389,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* Founding Perspectives & Advisory */}
       <section className="lp-section">
         <div className="lp-section-header">
-          <div className="lp-section-index">EARLY VOICES</div>
+          <div className="lp-section-index">VOICES FROM BUILDERS</div>
           <h2 className="lp-section-title">Built with Guidance from Mentors and Builders</h2>
           <p className="lp-section-desc">
             Simple thoughts from the people helping shape Cadence.
@@ -1450,9 +1470,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 gap: '6px',
                 padding: '2px 8px',
                 borderRadius: '3px',
-                backgroundColor: 'rgba(14, 165, 233, 0.1)',
-                border: '1px solid rgba(14, 165, 233, 0.25)',
-                color: 'var(--lp-sky)',
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                color: 'var(--lp-text-primary)',
                 fontSize: '10.5px',
                 fontFamily: 'JetBrains Mono',
                 fontWeight: 600,
@@ -1500,9 +1520,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 gap: '6px',
                 padding: '2px 8px',
                 borderRadius: '3px',
-                backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                border: '1px solid rgba(245, 158, 11, 0.25)',
-                color: 'var(--lp-amber)',
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                color: 'var(--lp-text-primary)',
                 fontSize: '10.5px',
                 fontFamily: 'JetBrains Mono',
                 fontWeight: 600,
@@ -1537,7 +1557,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* Technical Architecture & Open Source Transparency */}
       <section className="lp-section">
         <div className="lp-section-header">
-          <div className="lp-section-index">ARCHITECTURE & OPEN SOURCE</div>
+          <div className="lp-section-index">HOW CADENCE RUNS</div>
           <h2 className="lp-section-title">Open source, local-first engineering</h2>
           <p className="lp-section-desc">
             Complete transparency into how your data is handled and how the platform is constructed.
@@ -1617,12 +1637,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* Final Call to Action Section */}
       <section className="lp-section" style={{ paddingBottom: '40px' }}>
         <div className="lp-final-cta-card">
-          <div className="lp-section-index" style={{ color: 'var(--lp-sage)', marginBottom: '8px' }}>OFFICIAL APPS & WEB WORKSPACE</div>
+          <div className="lp-section-index" style={{ color: 'var(--lp-emerald)', marginBottom: '8px' }}>WEB WORKSPACE & MOBILE APPS</div>
           <h2 style={{ fontSize: '28px', fontWeight: 700, color: 'var(--lp-text-primary)', margin: '0 0 12px', letterSpacing: '-0.02em' }}>
             Access Cadence on the Web, Android, and iOS.
           </h2>
           <p style={{ fontSize: '14px', color: 'var(--lp-text-secondary)', maxWidth: '580px', margin: '0 auto 28px', lineHeight: 1.6 }}>
-            Use the full-featured Cadence web app directly in any desktop or mobile browser. Dedicated native mobile apps for Android and iOS are in active release preparation.
+            Use the full-featured Cadence web app directly in your browser while native mobile editions prepare for release.
           </p>
 
           {/* Official Mobile Apps Distribution Grid */}
@@ -1765,7 +1785,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div style={{ marginTop: '22px', fontSize: '11.5px', color: 'var(--lp-text-muted)', fontFamily: 'JetBrains Mono' }}>
-            Runs seamlessly in any modern browser • Shared cloud database via Supabase • 100% Free
+            Runs directly in any modern browser • Shared cloud database via Supabase • 100% Free
           </div>
         </div>
       </section>
