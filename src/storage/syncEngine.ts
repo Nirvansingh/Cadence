@@ -136,6 +136,10 @@ class SyncEngine {
     }
   }
 
+  public clearMutationQueue(): void {
+    this.setMutationQueue([]);
+  }
+
   public enqueueMutation(
     table: OfflineMutation['table'],
     record: any,
@@ -458,7 +462,8 @@ class SyncEngine {
       
       await this.flushMutationQueue();
     } else {
-      // Account already has cloud data: pull it down
+      // Account already has cloud data: clear any prior local cache and pull remote changes cleanly
+      storage.clearUserData();
       await this.pullRemoteChanges();
     }
   }

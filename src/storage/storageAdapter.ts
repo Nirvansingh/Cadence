@@ -746,6 +746,33 @@ class LocalStorageAdapter {
     this.setCheers([newCheer, ...cheers]);
     return true;
   }
+
+  // Clear user data upon sign-out to prevent data leak across accounts
+  clearUserData(): void {
+    localStorage.removeItem(STORAGE_KEYS.HABITS);
+    localStorage.removeItem(STORAGE_KEYS.HABIT_LOGS);
+    localStorage.removeItem(STORAGE_KEYS.TIMETABLE);
+    localStorage.removeItem(STORAGE_KEYS.NOTES);
+    localStorage.removeItem(STORAGE_KEYS.TASKS);
+    localStorage.removeItem(STORAGE_KEYS.FOCUS_LOGS);
+    localStorage.removeItem(STORAGE_KEYS.STREAK);
+    localStorage.removeItem(STORAGE_KEYS.CHEERS);
+    localStorage.removeItem('cadence_sync_mutation_queue_v1');
+    localStorage.removeItem('cadence_last_sync_timestamp_v1');
+
+    const defaultProfile: UserProfile = {
+      id: 'user_local',
+      displayName: '',
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+      theme: 'oled-dark',
+      soundEnabled: true,
+      autoLockMinutes: 5,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+    this.setProfile(defaultProfile);
+    this.notifyChange();
+  }
 }
 
 export const storage = new LocalStorageAdapter();

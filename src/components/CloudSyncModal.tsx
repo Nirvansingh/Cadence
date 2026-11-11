@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../storage/supabaseClient';
 import { cloudSync, type SyncStatus } from '../storage/cloudSyncService';
+import { storage } from '../storage/storageAdapter';
+import { syncEngine } from '../storage/syncEngine';
 import { Cloud, CloudOff, RefreshCw, CheckCircle2, AlertCircle, LogOut, Mail, Lock, X } from 'lucide-react';
 
 interface CloudSyncModalProps {
@@ -120,9 +122,15 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
   const handleSignOut = async () => {
     setLoading(true);
     await supabase.auth.signOut();
+    storage.clearUserData();
+    syncEngine.clearMutationQueue();
     setUserEmail(null);
     setLoading(false);
-    setSuccessMsg('Signed out. Local-first data remains safe on your device.');
+    setSuccessMsg('Signed out safely. Workspace data cleared from browser.');
+    setTimeout(() => {
+      onClose();
+      if (onOpenFullscreenAuth) onOpenFullscreenAuth();
+    }, 600);
   };
 
   return (

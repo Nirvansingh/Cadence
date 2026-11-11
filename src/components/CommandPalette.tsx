@@ -165,8 +165,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     },
     {
       id: 'nav-landing',
-      title: 'Overview & Philosophy',
-      subtitle: 'Return to welcome page and feature highlights',
+      title: 'About Cadence & Mobile Apps',
+      subtitle: 'View product details, open source information, and mobile status',
       icon: <Home size={16} color="var(--text-secondary)" />,
       category: 'Tools',
       action: () => { onOpenLanding(); onClose(); }

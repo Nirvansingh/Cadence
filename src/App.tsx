@@ -6,7 +6,7 @@ import { storage } from './storage/storageAdapter';
 import { Check, Menu, Flame } from 'lucide-react';
 
 import { supabase } from './storage/supabaseClient';
-
+import { syncEngine } from './storage/syncEngine';
 // Lazy-load all pages and modules to achieve 100/100 PageSpeed Performance
 const LandingPage = lazy(() => import('./components/LandingPage').then(m => ({ default: m.LandingPage })));
 const HabitModule = lazy(() => import('./components/HabitModule').then(m => ({ default: m.HabitModule })));
@@ -48,8 +48,28 @@ export function App() {
     });
   }, []);
 
+  // Helper to check for active Supabase session in localStorage
+  const hasStoredSession = () => {
+    if (typeof window === 'undefined') return false;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const data = JSON.parse(raw);
+            if (data?.user?.id) return true;
+          }
+        }
+      }
+    } catch {}
+    return false;
+  };
+
   // App View Mode: 'workspace' | 'auth' | 'landing' | 'onboarding'
-  // App-First: Default directly to 'workspace' if session/data exists, or 'landing' if user navigated to #about
+  // 1. If URL has #about or #info -> public 'landing' / About page
+  // 2. If authenticated (active Supabase session) -> direct to 'workspace' (App-First)
+  // 3. If unauthenticated -> 'auth' (clean welcome and sign-in screen)
   const [viewMode, setViewMode] = useState<'landing' | 'onboarding' | 'workspace' | 'auth'>(() => {
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.toLowerCase();
@@ -59,19 +79,31 @@ export function App() {
       if (hash === '#login' || hash === '#auth' || hash === '#signin') {
         return 'auth';
       }
+      if (hash === '#workspace') {
+        return 'workspace';
+      }
     }
-    // App-First priority: Users jump directly into workspace (or auth if explicitly signing in)
-    return storage.isOnboardingCompleted() ? 'workspace' : 'auth';
+    // App-First priority: Authenticated users open their workspace directly; unauthenticated see the clean welcome/sign-in screen
+    return hasStoredSession() ? 'workspace' : 'auth';
   });
 
   // Session listener for persistent login and instant cross-tab sync
   useEffect(() => {
     // 1. Initial session check
     supabase.auth.getSession().then(({ data: { session } }) => {
+      const hash = typeof window !== 'undefined' ? window.location.hash.toLowerCase() : '';
       if (session?.user) {
-        // Authenticated user directly gets their workspace
-        if (viewMode === 'auth' || (viewMode === 'landing' && window.location.hash !== '#about')) {
+        // Authenticated user directly gets their workspace (unless visiting #about)
+        if (hash !== '#about' && hash !== '#info') {
           setViewMode('workspace');
+        }
+      } else {
+        // Unauthenticated user
+        if (hash === '#about' || hash === '#info') {
+          setViewMode('landing');
+        } else {
+          // If not in guest workspace, show clean welcome/sign-in screen
+          setViewMode(current => (current !== 'workspace' ? 'auth' : current));
         }
       }
     });
@@ -82,7 +114,10 @@ export function App() {
         setProfile(storage.getProfile());
         setViewMode('workspace');
       } else if (event === 'SIGNED_OUT') {
-        // Safe account sign out: return to clean login
+        // Safe account sign out: clear user data from browser and return to clean login
+        storage.clearUserData();
+        syncEngine.clearMutationQueue();
+        setProfile(storage.getProfile());
         setViewMode('auth');
       }
     });
@@ -90,12 +125,18 @@ export function App() {
     // 3. Hash change listener for '#about' or '#workspace'
     const handleHashChange = () => {
       const hash = window.location.hash.toLowerCase();
-      if (hash === '#about') {
+      if (hash === '#about' || hash === '#info') {
         setViewMode('landing');
       } else if (hash === '#auth' || hash === '#login') {
         setViewMode('auth');
       } else if (hash === '#workspace' || hash === '') {
-        setViewMode('workspace');
+        supabase.auth.getSession().then(({ data: { session } }) => {
+          if (session?.user) {
+            setViewMode('workspace');
+          } else {
+            setViewMode('auth');
+          }
+        });
       }
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -104,7 +145,7 @@ export function App() {
       subscription.unsubscribe();
       window.removeEventListener('hashchange', handleHashChange);
     };
-  }, [viewMode]);
+  }, []);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -239,11 +280,14 @@ export function App() {
           <LandingPage
             onStartSetup={() => setViewMode('onboarding')}
             onExploreDirectly={() => {
-              storage.setOnboardingCompleted(true);
+              window.location.hash = '';
               setViewMode('workspace');
             }}
             onImportBackup={handleTriggerImport}
-            onOpenAuth={() => setViewMode('auth')}
+            onOpenAuth={() => {
+              window.location.hash = '#login';
+              setViewMode('auth');
+            }}
           />
         </Suspense>
       )}
@@ -325,10 +369,16 @@ export function App() {
             soundEnabled={soundEnabled}
             onToggleSound={handleToggleSound}
             onExportBackup={handleExportBackup}
-            onOpenLanding={() => setViewMode('landing')}
+            onOpenLanding={() => {
+              window.location.hash = '#about';
+              setViewMode('landing');
+            }}
             onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
             onOpenCloudSync={() => setIsCloudSyncOpen(true)}
-            onOpenAuth={() => setViewMode('auth')}
+            onOpenAuth={() => {
+              window.location.hash = '#login';
+              setViewMode('auth');
+            }}
             onOpenStreakStudio={() => setIsStreakStudioOpen(true)}
             syncStatus={syncStatus}
             isOpenMobile={isMobileNavOpen}
@@ -370,12 +420,19 @@ export function App() {
       {viewMode === 'auth' && (
         <Suspense fallback={<ModuleLoader />}>
           <AuthPage
-            onBackToWorkspace={() => setViewMode('workspace')}
+            onBackToWorkspace={() => {
+              window.location.hash = '';
+              setViewMode('workspace');
+            }}
             onSuccess={() => {
+              window.location.hash = '';
               setProfile(storage.getProfile());
               setViewMode('workspace');
             }}
-            onOpenAbout={() => setViewMode('landing')}
+            onOpenAbout={() => {
+              window.location.hash = '#about';
+              setViewMode('landing');
+            }}
           />
         </Suspense>
       )}
@@ -404,7 +461,10 @@ export function App() {
               setViewMode('workspace');
               setCurrentTab(tab);
             }}
-            onOpenLanding={() => setViewMode('landing')}
+            onOpenLanding={() => {
+              window.location.hash = '#about';
+              setViewMode('landing');
+            }}
             onOpenOnboarding={() => setViewMode('onboarding')}
             soundEnabled={soundEnabled}
             onToggleSound={handleToggleSound}

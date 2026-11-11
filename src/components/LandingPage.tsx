@@ -9,7 +9,6 @@ import {
   BookOpen, 
   Sliders, 
   UploadCloud, 
-  Download, 
   Play, 
   Pause, 
   Volume2, 
@@ -80,8 +79,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     };
   }, []);
 
-  const [installPrompt, setInstallPrompt] = useState<any>(null);
-
   // Interactive Habits Preview State (for Bento Grid)
   const [previewHabits, setPreviewHabits] = useState([
     { id: '1', title: 'Solve 3 Physics Problem Sets', streak: 4, done: true, tag: 'PHYS-140' },
@@ -151,22 +148,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     };
   }, []);
 
-  useEffect(() => {
-    const handler = (e: any) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
-
-  const handleInstallClick = () => {
-    if (installPrompt) {
-      installPrompt.prompt();
-      installPrompt.userChoice.then(() => setInstallPrompt(null));
-    }
-  };
-
   const togglePreviewHabit = (id: string) => {
     playClickSound(true);
     setPreviewHabits(prev =>
@@ -235,13 +216,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {onOpenAuth && (
             <button onClick={onOpenAuth} className="lp-nav-link">
               <span>Cloud Sync</span>
-            </button>
-          )}
-
-          {installPrompt && (
-            <button onClick={handleInstallClick} className="lp-nav-link">
-              <Download size={13} />
-              <span>Install PWA</span>
             </button>
           )}
 
@@ -1274,7 +1248,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="lp-price-val">$0</div>
             </div>
             <p style={{ fontSize: '13px', color: 'var(--lp-text-secondary)', margin: 0, lineHeight: 1.5 }}>
-              100% on-device execution. Runs entirely in your browser or native desktop without an account.
+              100% on-device execution. Runs entirely in your browser without an account.
             </p>
             <div className="lp-chips-row" style={{ margin: '4px 0' }}>
               <span className="lp-chip">IndexedDB On-Device</span>
@@ -1590,9 +1564,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <td>Compatible with Google Calendar, Apple Calendar, and Microsoft Outlook.</td>
               </tr>
               <tr>
-                <td>Desktop Packaging</td>
-                <td>Tauri 2 (Rust) & Progressive Web App</td>
-                <td>Lightweight native desktop window without Electron memory overhead.</td>
+                <td>Web Architecture</td>
+                <td>React 19 & Vite</td>
+                <td>Runs directly in modern desktop and mobile browsers with zero installation required.</td>
               </tr>
               <tr>
                 <td>Optional Cloud Sync</td>
