@@ -353,6 +353,22 @@ input:focus, textarea:focus, select:focus {
     padding: 4px 6px;
     border-radius: var(--radius-xs);
   }
+
+  .welcome-mobile-toggle {
+    display: flex !important;
+  }
+
+  .welcome-sidebar-close {
+    display: flex !important;
+  }
+}
+
+.welcome-mobile-toggle {
+  display: none;
+}
+
+.welcome-sidebar-close {
+  display: none;
 }
 
 

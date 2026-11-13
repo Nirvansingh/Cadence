@@ -279,8 +279,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {(onOpenCloudSync || onOpenAuth) && (
           <button
             onClick={() => {
-              if (onOpenAuth) onOpenAuth();
-              else onOpenCloudSync?.();
+              if (onOpenCloudSync) onOpenCloudSync();
+              else if (onOpenAuth) onOpenAuth();
             }}
             style={{
               display: 'flex',

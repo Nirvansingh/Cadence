@@ -19,26 +19,29 @@ interface AuthPageProps {
   onBackToWorkspace: () => void;
   onSuccess: () => void;
   onOpenAbout?: () => void;
+  onBackToHome?: () => void;
+  initialMode?: 'signin' | 'signup';
 }
 
 export const AuthPage: React.FC<AuthPageProps> = ({
   onBackToWorkspace,
   onSuccess,
-  onOpenAbout
+  onOpenAbout,
+  onBackToHome,
+  initialMode = 'signin'
 }) => {
   const [authMethod, setAuthMethod] = useState<'otp' | 'password'>('otp');
   const [otpStep, setOtpStep] = useState<'request' | 'verify'>('request');
   const [otpToken, setOtpToken] = useState('');
   const [resendTimer, setResendTimer] = useState(0);
 
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-
 
   // Resend OTP countdown timer
   useEffect(() => {
@@ -195,6 +198,37 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {onBackToHome && (
+                <button
+                  type="button"
+                  onClick={onBackToHome}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '6px 12px',
+                    borderRadius: 'var(--radius-xs)',
+                    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                    border: '1px solid var(--border-hairline)',
+                    color: 'var(--text-muted)',
+                    fontSize: '11.5px',
+                    cursor: 'pointer',
+                    transition: 'var(--transition-fast)'
+                  }}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.color = 'var(--text-pure)';
+                    e.currentTarget.style.borderColor = 'var(--border-subtle)';
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.color = 'var(--text-muted)';
+                    e.currentTarget.style.borderColor = 'var(--border-hairline)';
+                  }}
+                >
+                  <ArrowLeft size={13} />
+                  <span>Return to Home</span>
+                </button>
+              )}
+
               {onOpenAbout && (
                 <button
                   type="button"
@@ -247,7 +281,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   e.currentTarget.style.borderColor = 'var(--border-hairline)';
                 }}
               >
-                <ArrowLeft size={13} />
                 <span>Guest Workspace</span>
               </button>
             </div>
