@@ -61,34 +61,6 @@
   flex-direction: column;
 }
 
-/* Dynamic Background Scroll Layer */
-.lp-bg-scroll-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-
-/* Subtle Geometric Engineering Parallax Grid */
-.lp-bg-scroll-grid {
-  position: absolute;
-  top: -20%;
-  left: -10%;
-  width: 120%;
-  height: 140%;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-  background-size: 56px 56px;
-  transform: translate3d(0, calc(var(--scroll-y, 0px) * -0.12), 0);
-  will-change: transform;
-  mask-image: radial-gradient(ellipse 65% 55% at 50% 35%, black 20%, transparent 85%);
-  -webkit-mask-image: radial-gradient(ellipse 65% 55% at 50% 35%, black 20%, transparent 85%);
-}
-
-
-
 /* Content layer stacking */
 .lp-hero-section,
 .lp-workbench-section,
@@ -96,48 +68,6 @@
 .lp-footer {
   position: relative;
   z-index: 1;
-}
-
-/* Header Reading Progress Indicator */
-.lp-header::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 1.5px;
-  width: 100%;
-  background: var(--lp-emerald);
-  transform-origin: left;
-  transform: scaleX(var(--scroll-ratio, 0));
-  transition: transform 60ms linear;
-  opacity: 0.75;
-  pointer-events: none;
-}
-
-/* Accessibility: respect user prefers-reduced-motion */
-@media (prefers-reduced-motion: reduce) {
-  .lp-bg-scroll-grid,
-  .lp-header::after {
-    transform: none !important;
-    animation: none !important;
-  }
-}
-
-/* Animations */
-
-@keyframes slideUpFade {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.cadence-landing .lp-hero-section {
-  animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Accessible High-Contrast Focus Rings */
@@ -440,29 +370,13 @@
   border: 1px solid var(--lp-border);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 
-    0 24px 54px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 0 80px rgba(99, 102, 241, 0.08);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.4);
   position: relative;
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
-}
-
-.lp-workbench::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  z-index: 10;
+  transition: border-color 220ms ease;
 }
 
 .lp-workbench:hover {
-  box-shadow: 
-    0 32px 64px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(255, 255, 255, 0.1);
+  border-color: var(--lp-border-focus);
 }
 
 .lp-workbench-topbar {

@@ -12,8 +12,7 @@ import {
   FileText,
   ExternalLink,
   Flame,
-  Layers,
-  Sparkles
+  Layers
 } from 'lucide-react';
 import type { NavTab } from './Sidebar';
 
@@ -508,7 +507,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
               marginBottom: '20px'
             }}
           >
-            <Sparkles size={22} />
+            <ShieldCheck size={22} />
           </div>
 
           {/* Welcoming Heading */}

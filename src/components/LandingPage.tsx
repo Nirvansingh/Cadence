@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import './LandingPage.css';
 import { 
   ArrowRight, 
@@ -47,38 +47,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onImportBackup,
   onOpenAuth
 }) => {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  // Passive, GPU-composited background scroll animations
-  useEffect(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-
-    let ticking = false;
-    const updateScrollMetrics = () => {
-      const top = el.scrollTop;
-      const max = el.scrollHeight - el.clientHeight;
-      const ratio = max > 0 ? top / max : 0;
-      el.style.setProperty('--scroll-y', `${top}px`);
-      el.style.setProperty('--scroll-ratio', ratio.toFixed(4));
-      ticking = false;
-    };
-
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(updateScrollMetrics);
-        ticking = true;
-      }
-    };
-
-    el.addEventListener('scroll', handleScroll, { passive: true });
-    updateScrollMetrics();
-
-    return () => {
-      el.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
   // Interactive Habits Preview State (for Bento Grid)
   const [previewHabits, setPreviewHabits] = useState([
     { id: '1', title: 'Solve 3 Physics Problem Sets', streak: 4, done: true, tag: 'PHYS-140' },
@@ -106,9 +74,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [copiedSymbol, setCopiedSymbol] = useState<string | null>(null);
 
   const handleCopySymbol = (sym: string) => {
-    navigator.clipboard.writeText(sym);
-    setCopiedSymbol(sym);
-    setTimeout(() => setCopiedSymbol(null), 1800);
+    const copy = navigator.clipboard?.writeText(sym);
+    if (copy) {
+      void copy
+        .then(() => {
+          setCopiedSymbol(sym);
+          setTimeout(() => setCopiedSymbol(null), 1800);
+        })
+        .catch(() => setCopiedSymbol(null));
+    } else {
+      setCopiedSymbol(null);
+    }
   };
 
   const handleBackupFileSelect = (file: File) => {
@@ -131,10 +107,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
 
   useEffect(() => {
-    let interval: any = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
     if (timerRunning) {
       interval = setInterval(() => {
-        setTimerSeconds((s: number) => (s > 0 ? s - 1 : 25 * 60));
+        setTimerSeconds((s: number) => {
+          if (s <= 1) {
+            setTimerRunning(false);
+            return 0;
+          }
+          return s - 1;
+        });
       }, 1000);
     }
     return () => {
@@ -189,12 +171,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   };
 
   return (
-    <div className="cadence-landing" ref={scrollContainerRef}>
-      {/* Dynamic Background Scroll Layer */}
-      <div className="lp-bg-scroll-layer" aria-hidden="true">
-        <div className="lp-bg-scroll-grid" />
-      </div>
-
+    <div className="cadence-landing">
       {/* Precision Header */}
       <header className="lp-header">
         <div className="lp-brand">
@@ -551,7 +528,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button
-                      onClick={() => setTimerRunning(!timerRunning)}
+                      onClick={() => {
+                        if (!timerRunning && timerSeconds === 0) {
+                          setTimerSeconds(25 * 60);
+                        }
+                        setTimerRunning((running) => !running);
+                      }}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
