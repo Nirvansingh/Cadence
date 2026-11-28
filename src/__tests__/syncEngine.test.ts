@@ -118,4 +118,26 @@ describe('SyncEngine — Offline Queuing & Reconciler Unit Tests', () => {
     (syncEngine as any).reconcileNotes(remoteNotes);
     expect(storage.getNotes()).toHaveLength(0);
   });
+
+  it('serializes camelCase client records to snake_case Supabase columns', () => {
+    const serializedTask = (syncEngine as any).serializeRecordForSupabase(
+      'tasks',
+      {
+        id: 't1',
+        title: 'Study',
+        status: 'todo',
+        priority: 'high',
+        dueDate: '2026-12-01',
+        sortOrder: 3,
+        createdAt: 1700000000000
+      },
+      'user_abc'
+    );
+
+    expect(serializedTask.user_id).toBe('user_abc');
+    expect(serializedTask.due_date).toBe('2026-12-01');
+    expect(serializedTask.sort_order).toBe(3);
+    expect(serializedTask.dueDate).toBeUndefined();
+    expect(serializedTask.sortOrder).toBeUndefined();
+  });
 });

@@ -1,6 +1,6 @@
 import { supabase } from './supabaseClient';
 import { storage } from './storageAdapter';
-import type { TaskItem, Habit, NoteItem, TimetableSlot, StreakState } from '../types';
+import type { TaskItem, Habit, HabitLog, NoteItem, TimetableSlot, FocusLog, StreakState } from '../types';
 
 export type SyncStatus = 'offline' | 'syncing' | 'synced' | 'error';
 
@@ -169,6 +169,108 @@ class SyncEngine {
     }
   }
 
+  private serializeRecordForSupabase(table: OfflineMutation['table'], record: any, userId: string): Record<string, any> {
+    const nowIso = new Date().toISOString();
+    switch (table) {
+      case 'tasks':
+        return {
+          id: record.id,
+          user_id: userId,
+          title: record.title ?? '',
+          description: record.description ?? '',
+          status: record.status ?? 'todo',
+          priority: record.priority ?? 'medium',
+          due_date: record.dueDate ?? null,
+          tags: record.tags ?? [],
+          subtasks: record.subtasks ?? [],
+          sort_order: record.sortOrder ?? 0,
+          is_deleted: Boolean(record.is_deleted),
+          created_at: record.createdAt ? new Date(record.createdAt).toISOString() : nowIso,
+          updated_at: nowIso
+        };
+      case 'habits':
+        return {
+          id: record.id,
+          user_id: userId,
+          title: record.title ?? '',
+          category: record.category ?? 'study',
+          time_of_day: record.timeOfDay ?? 'anytime',
+          cue: record.cue ?? '',
+          routine: record.routine ?? '',
+          reward: record.reward ?? '',
+          icon: record.icon ?? null,
+          color: record.color ?? null,
+          target_days_mask: record.targetDaysMask ?? 127,
+          frequency: record.frequency ?? 'daily',
+          stack_after_habit_id: record.stackAfterHabitId ?? null,
+          sort_order: record.sortOrder ?? 0,
+          is_archived: Boolean(record.isArchived),
+          is_deleted: Boolean(record.is_deleted),
+          created_at: record.createdAt ? new Date(record.createdAt).toISOString() : nowIso,
+          updated_at: nowIso
+        };
+      case 'habit_logs':
+        return {
+          id: record.id,
+          user_id: userId,
+          habit_id: record.habitId,
+          completed_date: record.completedDate,
+          notes: record.notes ?? null,
+          is_deleted: Boolean(record.is_deleted),
+          completed_at: record.completedAt ? new Date(record.completedAt).toISOString() : nowIso,
+          updated_at: nowIso
+        };
+      case 'notes':
+        return {
+          id: record.id,
+          user_id: userId,
+          title: record.title ?? '',
+          content: record.content ?? '',
+          tags: record.tags ?? [],
+          is_pinned: Boolean(record.isPinned),
+          is_deleted: Boolean(record.is_deleted),
+          created_at: record.createdAt ? new Date(record.createdAt).toISOString() : nowIso,
+          updated_at: nowIso
+        };
+      case 'timetable_slots':
+        return {
+          id: record.id,
+          user_id: userId,
+          day_of_week: record.dayOfWeek,
+          start_time: record.startTime,
+          end_time: record.endTime,
+          title: record.title ?? '',
+          category: record.category ?? 'other',
+          note: record.note ?? null,
+          sort_order: record.sortOrder ?? 0,
+          is_deleted: Boolean(record.is_deleted),
+          created_at: record.createdAt ? new Date(record.createdAt).toISOString() : nowIso,
+          updated_at: nowIso
+        };
+      case 'focus_logs':
+        return {
+          id: record.id,
+          user_id: userId,
+          date_str: record.dateStr,
+          minutes: record.minutes ?? 0,
+          is_deleted: Boolean(record.is_deleted),
+          created_at: record.timestamp ? new Date(record.timestamp).toISOString() : nowIso,
+          updated_at: nowIso
+        };
+      case 'user_streaks':
+        return {
+          user_id: userId,
+          current_streak: record.currentStreak ?? 0,
+          best_streak: record.bestStreak ?? 0,
+          last_active_date: record.lastActiveDate || null,
+          freezes_available: record.freezesAvailable ?? 2,
+          freeze_dates: record.freezeDates ?? [],
+          active_dates: record.activeDates ?? [],
+          updated_at: nowIso
+        };
+    }
+  }
+
   public async flushMutationQueue(): Promise<void> {
     if (!this.currentUser || !navigator.onLine) return;
     const queue = this.getMutationQueue();
@@ -179,11 +281,7 @@ class SyncEngine {
 
     for (const item of queue) {
       try {
-        const payload = {
-          ...item.record,
-          user_id: this.currentUser.id,
-          updated_at: new Date().toISOString()
-        };
+        const payload = this.serializeRecordForSupabase(item.table, item.record, this.currentUser.id);
 
         const { error } = await supabase
           .from(item.table)
@@ -244,7 +342,17 @@ class SyncEngine {
         this.reconcileHabits(remoteHabits);
       }
 
-      // 4. Pull Timetable Slots
+      // 4. Pull Habit Logs
+      const { data: remoteHabitLogs } = await supabase
+        .from('habit_logs')
+        .select('*')
+        .eq('user_id', userId);
+
+      if (remoteHabitLogs) {
+        this.reconcileHabitLogs(remoteHabitLogs);
+      }
+
+      // 5. Pull Timetable Slots
       const { data: remoteSlots } = await supabase
         .from('timetable_slots')
         .select('*')
@@ -254,7 +362,17 @@ class SyncEngine {
         this.reconcileTimetable(remoteSlots);
       }
 
-      // 5. Pull Streaks
+      // 6. Pull Focus Logs
+      const { data: remoteFocusLogs } = await supabase
+        .from('focus_logs')
+        .select('*')
+        .eq('user_id', userId);
+
+      if (remoteFocusLogs) {
+        this.reconcileFocusLogs(remoteFocusLogs);
+      }
+
+      // 7. Pull Streaks
       const { data: remoteStreak } = await supabase
         .from('user_streaks')
         .select('*')
@@ -385,7 +503,33 @@ class SyncEngine {
       }
     });
 
-    storage.setHabits(Array.from(habitMap.values()));
+    storage.setHabits(Array.from(habitMap.values()), true);
+  }
+
+  private reconcileHabitLogs(remoteLogs: any[]) {
+    const localLogs = storage.getHabitLogs();
+    const logMap = new Map<string, HabitLog>();
+    localLogs.forEach(l => logMap.set(l.id, l));
+
+    remoteLogs.forEach(rl => {
+      if (rl.is_deleted) {
+        logMap.delete(rl.id);
+        return;
+      }
+      if (!logMap.has(rl.id)) {
+        logMap.set(rl.id, {
+          id: rl.id,
+          user_id: rl.user_id,
+          habitId: rl.habit_id,
+          completedDate: rl.completed_date,
+          completedAt: new Date(rl.completed_at).getTime(),
+          notes: rl.notes || undefined,
+          is_deleted: false
+        });
+      }
+    });
+
+    storage.setHabitLogs(Array.from(logMap.values()), true);
   }
 
   private reconcileTimetable(remoteSlots: any[]) {
@@ -420,7 +564,32 @@ class SyncEngine {
       }
     });
 
-    storage.setTimetable(Array.from(slotMap.values()));
+    storage.setTimetable(Array.from(slotMap.values()), true);
+  }
+
+  private reconcileFocusLogs(remoteLogs: any[]) {
+    const localLogs = storage.getFocusLogs();
+    const logMap = new Map<string, FocusLog>();
+    localLogs.forEach(l => logMap.set(l.id, l));
+
+    remoteLogs.forEach(rl => {
+      if (rl.is_deleted) {
+        logMap.delete(rl.id);
+        return;
+      }
+      if (!logMap.has(rl.id)) {
+        logMap.set(rl.id, {
+          id: rl.id,
+          user_id: rl.user_id,
+          dateStr: rl.date_str,
+          minutes: rl.minutes || 0,
+          timestamp: new Date(rl.created_at).getTime(),
+          is_deleted: false
+        });
+      }
+    });
+
+    storage.setFocusLogs(Array.from(logMap.values()), true);
   }
 
   private reconcileStreak(remoteStreak: any) {
@@ -433,32 +602,41 @@ class SyncEngine {
       freezeDates: Array.from(new Set([...local.freezeDates, ...(remoteStreak.freeze_dates || [])])),
       activeDates: Array.from(new Set([...local.activeDates, ...(remoteStreak.active_dates || [])]))
     };
-    storage.setStreakState(merged);
+    storage.setStreakState(merged, true);
   }
 
   // ---------------------------------------------------------------------------
   // Account Linking (Migrating Anonymous Local Workspace)
   // ---------------------------------------------------------------------------
   private async handleInitialUserLogin(userId: string) {
-    // 1. Check if cloud has existing records
-    const { count } = await supabase
-      .from('tasks')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId);
+    // 1. Check if cloud has existing records across core tables
+    const [tasksRes, habitsRes, notesRes] = await Promise.all([
+      supabase.from('tasks').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+      supabase.from('habits').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+      supabase.from('notes').select('*', { count: 'exact', head: true }).eq('user_id', userId)
+    ]);
 
-    const hasCloudData = (count || 0) > 0;
+    const hasCloudData = ((tasksRes.count || 0) + (habitsRes.count || 0) + (notesRes.count || 0)) > 0;
 
     if (!hasCloudData) {
       // First-time sign in: Upload existing local workspace items
       const localTasks = storage.getTasks();
       const localNotes = storage.getNotes();
       const localHabits = storage.getHabits();
+      const localHabitLogs = storage.getHabitLogs();
       const localTimetable = storage.getTimetable();
+      const localFocusLogs = storage.getFocusLogs();
+      const localStreak = storage.getStreakState();
 
       localTasks.forEach(t => this.enqueueMutation('tasks', { ...t, user_id: userId }));
       localNotes.forEach(n => this.enqueueMutation('notes', { ...n, user_id: userId }));
       localHabits.forEach(h => this.enqueueMutation('habits', { ...h, user_id: userId }));
+      localHabitLogs.forEach(l => this.enqueueMutation('habit_logs', { ...l, user_id: userId }));
       localTimetable.forEach(s => this.enqueueMutation('timetable_slots', { ...s, user_id: userId }));
+      localFocusLogs.forEach(f => this.enqueueMutation('focus_logs', { ...f, user_id: userId }));
+      if (localStreak.currentStreak > 0 || localStreak.activeDates.length > 0) {
+        this.enqueueMutation('user_streaks', { id: userId, ...localStreak });
+      }
       
       await this.flushMutationQueue();
     } else {

@@ -101,6 +101,8 @@ export interface TaskItem {
 export interface UserProfile {
   id: string;
   displayName: string;
+  friendCode?: string;
+  cheersReceived?: number;
   timezone: string;
   theme: string;
   soundEnabled: boolean;
@@ -132,10 +134,11 @@ export interface StreakState {
 
 export interface FriendProfile {
   id: string;
-  friendCode: string; // e.g. 'CAD-7821'
+  friendshipId?: string;
+  friendCode: string;
   displayName: string;
   avatarEmoji: string;
-  roleTitle: string; // e.g. 'Founder, Dhiti' or 'Student'
+  roleTitle: string;
   streak: number;
   weeklyMinutes: number;
   weeklyHabits: number;
@@ -148,8 +151,10 @@ export interface FriendQuest {
   id: string;
   title: string;
   description: string;
+  partnerId?: string;
   partnerName: string;
   partnerAvatar: string;
+  isSolo?: boolean;
   targetMetric: 'minutes' | 'habits';
   currentProgress: number;
   targetGoal: number;

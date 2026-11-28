@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../storage/supabaseClient';
-import { cloudSync } from '../storage/cloudSyncService';
 import {
   Mail,
   Lock,
@@ -99,12 +98,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       });
       if (error) throw error;
       if (data.session) {
-        setSuccessMsg('Code verified! Downloading your cloud workspace...');
-        await cloudSync.pullCloudToLocal();
-        setTimeout(() => onSuccess(), 1000);
+        setSuccessMsg('Code verified! Syncing your cloud workspace...');
+        setTimeout(() => onSuccess(), 900);
       } else {
         setSuccessMsg('Verified! Opening workspace...');
-        setTimeout(() => onSuccess(), 1000);
+        setTimeout(() => onSuccess(), 900);
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'Invalid or expired verification code.');
@@ -128,8 +126,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         if (error) throw error;
         if (data.session) {
           setSuccessMsg('Account created & signed in! Synchronizing your workspace...');
-          await cloudSync.pushLocalToCloud();
-          setTimeout(() => onSuccess(), 1000);
+          setTimeout(() => onSuccess(), 900);
         } else {
           setSuccessMsg('Account registered! Check your email to verify and sign in.');
         }
@@ -139,9 +136,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           password: password.trim()
         });
         if (error) throw error;
-        setSuccessMsg('Signed in! Downloading your latest cloud workspace...');
-        await cloudSync.pullCloudToLocal();
-        setTimeout(() => onSuccess(), 1000);
+        setSuccessMsg('Signed in! Syncing your latest cloud workspace...');
+        setTimeout(() => onSuccess(), 900);
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'Authentication error. Please check your credentials.');

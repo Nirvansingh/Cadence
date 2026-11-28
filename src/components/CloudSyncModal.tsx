@@ -40,9 +40,6 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
 
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUserEmail(session?.user?.email || null);
-      if (session?.user) {
-        cloudSync.pullCloudToLocal();
-      }
     });
 
     return () => {
@@ -69,7 +66,6 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
         if (data.session) {
           setUserEmail(data.user?.email || null);
           setSuccessMsg('Account created & signed in! Syncing data...');
-          await cloudSync.pushLocalToCloud();
           if (onDataSynced) onDataSynced();
         } else {
           setSuccessMsg('Verification email sent! Check your inbox to confirm.');
@@ -82,7 +78,6 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
         if (error) throw error;
         setUserEmail(data.user?.email || null);
         setSuccessMsg('Signed in successfully! Syncing your data...');
-        await cloudSync.pullCloudToLocal();
         if (onDataSynced) onDataSynced();
       }
     } catch (err: any) {

@@ -107,9 +107,24 @@ class LocalStorageAdapter {
     }
   }
 
-  setHabits(habits: Habit[]): void {
+  setHabits(habits: Habit[], skipSyncQueue: boolean = false): void {
+    const previous = this.getHabits();
     localStorage.setItem(STORAGE_KEYS.HABITS, JSON.stringify(habits));
     this.notifyChange();
+
+    if (!skipSyncQueue) {
+      habits.forEach(h => {
+        const prev = previous.find(p => p.id === h.id);
+        if (!prev || prev.updatedAt !== h.updatedAt || prev.isArchived !== h.isArchived) {
+          syncEngine.enqueueMutation('habits', h, 'upsert');
+        }
+      });
+      previous.forEach(p => {
+        if (!habits.some(h => h.id === p.id)) {
+          syncEngine.enqueueMutation('habits', { ...p, is_deleted: true }, 'upsert');
+        }
+      });
+    }
   }
 
   // Habit Logs
@@ -124,9 +139,23 @@ class LocalStorageAdapter {
     }
   }
 
-  setHabitLogs(logs: HabitLog[]): void {
+  setHabitLogs(logs: HabitLog[], skipSyncQueue: boolean = false): void {
+    const previous = this.getHabitLogs();
     localStorage.setItem(STORAGE_KEYS.HABIT_LOGS, JSON.stringify(logs));
     this.notifyChange();
+
+    if (!skipSyncQueue) {
+      logs.forEach(l => {
+        if (!previous.some(p => p.id === l.id)) {
+          syncEngine.enqueueMutation('habit_logs', l, 'upsert');
+        }
+      });
+      previous.forEach(p => {
+        if (!logs.some(l => l.id === p.id)) {
+          syncEngine.enqueueMutation('habit_logs', { ...p, is_deleted: true }, 'upsert');
+        }
+      });
+    }
   }
 
   toggleHabitLog(habitId: string, dateStr: string): boolean {
@@ -165,9 +194,24 @@ class LocalStorageAdapter {
     }
   }
 
-  setTimetable(slots: TimetableSlot[]): void {
+  setTimetable(slots: TimetableSlot[], skipSyncQueue: boolean = false): void {
+    const previous = this.getTimetable();
     localStorage.setItem(STORAGE_KEYS.TIMETABLE, JSON.stringify(slots));
     this.notifyChange();
+
+    if (!skipSyncQueue) {
+      slots.forEach(s => {
+        const prev = previous.find(p => p.id === s.id);
+        if (!prev || prev.updatedAt !== s.updatedAt) {
+          syncEngine.enqueueMutation('timetable_slots', s, 'upsert');
+        }
+      });
+      previous.forEach(p => {
+        if (!slots.some(s => s.id === p.id)) {
+          syncEngine.enqueueMutation('timetable_slots', { ...p, is_deleted: true }, 'upsert');
+        }
+      });
+    }
   }
 
   // Tasks
@@ -248,9 +292,23 @@ class LocalStorageAdapter {
     }
   }
 
-  setFocusLogs(logs: FocusLog[]): void {
+  setFocusLogs(logs: FocusLog[], skipSyncQueue: boolean = false): void {
+    const previous = this.getFocusLogs();
     localStorage.setItem(STORAGE_KEYS.FOCUS_LOGS, JSON.stringify(logs));
     this.notifyChange();
+
+    if (!skipSyncQueue) {
+      logs.forEach(l => {
+        if (!previous.some(p => p.id === l.id)) {
+          syncEngine.enqueueMutation('focus_logs', l, 'upsert');
+        }
+      });
+      previous.forEach(p => {
+        if (!logs.some(l => l.id === p.id)) {
+          syncEngine.enqueueMutation('focus_logs', { ...p, is_deleted: true }, 'upsert');
+        }
+      });
+    }
   }
 
   addFocusLog(minutes: number): FocusLog {
@@ -413,9 +471,14 @@ class LocalStorageAdapter {
     }
   }
 
-  setStreakState(state: StreakState): void {
+  setStreakState(state: StreakState, skipSyncQueue: boolean = false): void {
     localStorage.setItem(STORAGE_KEYS.STREAK, JSON.stringify(state));
     this.notifyChange();
+
+    if (!skipSyncQueue) {
+      const profile = this.getProfile();
+      syncEngine.enqueueMutation('user_streaks', { id: profile.id || 'user_local', ...state }, 'upsert');
+    }
   }
 
   private evaluateStreakIntegrity(state: StreakState): StreakState {
@@ -485,90 +548,77 @@ class LocalStorageAdapter {
   }
 
   // ----------------------------------------------------
-  // Friends & Social System (Duolingo Style)
+  // Friends & Social System (Real Data Only - Zero Mock)
   // ----------------------------------------------------
-  getFriends(): FriendProfile[] {
-    const raw = localStorage.getItem(STORAGE_KEYS.FRIENDS);
+  getOrCreateFriendCode(): string {
     const profile = this.getProfile();
-    const streak = this.getStreakState();
+    if (profile.friendCode) return profile.friendCode;
 
-    // Calculate this week's study statistics for the user
+    const suffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const generated = `CAD-${suffix}`;
+    this.setProfile({ ...profile, friendCode: generated, updatedAt: Date.now() });
+    return generated;
+  }
+
+  getMyWeeklyStats(): { weeklyMinutes: number; weeklyHabits: number; streak: number; lastActiveText: string } {
+    const streak = this.getStreakState();
     const now = new Date();
     const startOfWeek = new Date();
     startOfWeek.setDate(now.getDate() - ((now.getDay() + 6) % 7)); // Monday start
     startOfWeek.setHours(0, 0, 0, 0);
 
-    const weeklyFocusMinutes = this.getFocusLogs()
+    const weeklyMinutes = this.getFocusLogs()
       .filter(l => l.timestamp >= startOfWeek.getTime())
       .reduce((acc, curr) => acc + curr.minutes, 0);
 
-    const weeklyHabitsCount = this.getHabitLogs()
+    const weeklyHabits = this.getHabitLogs()
       .filter(l => l.completedAt >= startOfWeek.getTime())
       .length;
 
+    const todayStr = getLocalDateString();
+    const lastActiveText =
+      streak.lastActiveDate === todayStr
+        ? 'Active today'
+        : streak.lastActiveDate
+          ? `Last active ${streak.lastActiveDate}`
+          : 'No activity yet';
+
+    return {
+      weeklyMinutes,
+      weeklyHabits,
+      streak: streak.currentStreak,
+      lastActiveText
+    };
+  }
+
+  getFriends(): FriendProfile[] {
+    const raw = localStorage.getItem(STORAGE_KEYS.FRIENDS);
+    const profile = this.getProfile();
+    const friendCode = this.getOrCreateFriendCode();
+    const stats = this.getMyWeeklyStats();
+
     const userProfileEntry: FriendProfile = {
       id: profile.id || 'user_local',
-      friendCode: (profile as any).friendCode || 'CAD-7821',
+      friendCode,
       displayName: profile.displayName || 'You',
       avatarEmoji: '⚡',
       roleTitle: 'Self-Directed Learner',
-      streak: streak.currentStreak,
-      weeklyMinutes: weeklyFocusMinutes,
-      weeklyHabits: weeklyHabitsCount,
-      lastActiveText: streak.lastActiveDate === getLocalDateString() ? 'Active today' : 'Active yesterday',
+      streak: stats.streak,
+      weeklyMinutes: stats.weeklyMinutes,
+      weeklyHabits: stats.weeklyHabits,
+      lastActiveText: stats.lastActiveText,
       isCurrentUser: true,
-      cheersReceived: (profile as any).cheersReceived || 12
+      cheersReceived: profile.cheersReceived || 0
     };
 
     let friendsList: FriendProfile[] = [];
     if (raw) {
       try {
-        friendsList = JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        friendsList = Array.isArray(parsed) ? parsed : [];
       } catch {
         friendsList = [];
       }
-    }
-
-    if (friendsList.length === 0) {
-      friendsList = [
-        {
-          id: 'friend_nirvan',
-          friendCode: 'CAD-1024',
-          displayName: 'Nirvan Singh',
-          avatarEmoji: '⚡',
-          roleTitle: 'Founder, Dhiti',
-          streak: 18,
-          weeklyMinutes: 420,
-          weeklyHabits: 24,
-          lastActiveText: 'Active 10m ago',
-          cheersReceived: 46
-        },
-        {
-          id: 'friend_shweta',
-          friendCode: 'CAD-2048',
-          displayName: 'Shweta Sucharia',
-          avatarEmoji: '🌱',
-          roleTitle: 'Co-Founder, LifeSecret',
-          streak: 14,
-          weeklyMinutes: 380,
-          weeklyHabits: 22,
-          lastActiveText: 'Active 45m ago',
-          cheersReceived: 38
-        },
-        {
-          id: 'friend_baljeet',
-          friendCode: 'CAD-4096',
-          displayName: 'Baljeet Singh',
-          avatarEmoji: '🚀',
-          roleTitle: 'Tech Strategist, LifeSecret',
-          streak: 21,
-          weeklyMinutes: 510,
-          weeklyHabits: 29,
-          lastActiveText: 'Active 2h ago',
-          cheersReceived: 53
-        }
-      ];
-      this.setFriends(friendsList);
     }
 
     return [userProfileEntry, ...friendsList.filter(f => !f.isCurrentUser)];
@@ -580,70 +630,13 @@ class LocalStorageAdapter {
     this.notifyChange();
   }
 
-  addFriend(codeOrName: string): boolean {
-    const clean = codeOrName.trim();
-    if (!clean) return false;
-    const friends = this.getFriends().filter(f => !f.isCurrentUser);
-
-    if (friends.some(f => f.friendCode.toLowerCase() === clean.toLowerCase() || f.displayName.toLowerCase() === clean.toLowerCase())) {
-      return false;
-    }
-
-    const newFriend: FriendProfile = {
-      id: `friend_${Date.now()}`,
-      friendCode: clean.startsWith('CAD-') ? clean.toUpperCase() : `CAD-${Math.floor(1000 + Math.random() * 9000)}`,
-      displayName: clean.startsWith('CAD-') ? `Study Buddy (${clean.toUpperCase()})` : clean,
-      avatarEmoji: ['🎓', '🎯', '📚', '🔥', '💡'][Math.floor(Math.random() * 5)],
-      roleTitle: 'Study Partner',
-      streak: Math.floor(1 + Math.random() * 10),
-      weeklyMinutes: Math.floor(60 + Math.random() * 240),
-      weeklyHabits: Math.floor(5 + Math.random() * 15),
-      lastActiveText: 'Active today',
-      cheersReceived: 0
-    };
-
-    friends.push(newFriend);
-    this.setFriends(friends);
-    return true;
-  }
-
-  // Quests
+  // Quests (Real user-created quests only; empty by default)
   getFriendQuests(): FriendQuest[] {
     const raw = localStorage.getItem(STORAGE_KEYS.QUESTS);
-    if (!raw) {
-      const defaultQuests: FriendQuest[] = [
-        {
-          id: 'quest_duo_minutes',
-          title: 'Weekly Focus Sprint with Shweta',
-          description: 'Log 500 total focus minutes together this week',
-          partnerName: 'Shweta Sucharia',
-          partnerAvatar: '🌱',
-          targetMetric: 'minutes',
-          currentProgress: 260,
-          targetGoal: 500,
-          daysLeft: 4,
-          rewardXP: 150,
-          isCompleted: false
-        },
-        {
-          id: 'quest_habits_duo',
-          title: 'Habit Consistency Challenge with Nirvan',
-          description: 'Complete 30 total habits together this week',
-          partnerName: 'Nirvan Singh',
-          partnerAvatar: '⚡',
-          targetMetric: 'habits',
-          currentProgress: 21,
-          targetGoal: 30,
-          daysLeft: 4,
-          rewardXP: 100,
-          isCompleted: false
-        }
-      ];
-      this.setFriendQuests(defaultQuests);
-      return defaultQuests;
-    }
+    if (!raw) return [];
     try {
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
@@ -652,6 +645,45 @@ class LocalStorageAdapter {
   setFriendQuests(quests: FriendQuest[]): void {
     localStorage.setItem(STORAGE_KEYS.QUESTS, JSON.stringify(quests));
     this.notifyChange();
+  }
+
+  createLocalQuest(params: {
+    title: string;
+    description: string;
+    targetMetric: 'minutes' | 'habits';
+    targetGoal: number;
+    partnerId?: string;
+    partnerName?: string;
+    partnerAvatar?: string;
+  }): FriendQuest {
+    const quests = this.getFriendQuests();
+    const isSolo = !params.partnerId;
+    const newQuest: FriendQuest = {
+      id: `quest_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      title: params.title.trim(),
+      description: params.description.trim() || (
+        params.targetMetric === 'minutes'
+          ? `Log ${params.targetGoal} focus minutes`
+          : `Complete ${params.targetGoal} habits`
+      ),
+      partnerId: params.partnerId,
+      partnerName: params.partnerName || 'Solo Challenge',
+      partnerAvatar: params.partnerAvatar || '🎯',
+      isSolo,
+      targetMetric: params.targetMetric,
+      currentProgress: 0,
+      targetGoal: Math.max(1, params.targetGoal),
+      daysLeft: 7,
+      rewardXP: Math.max(50, Math.round(params.targetGoal * (params.targetMetric === 'minutes' ? 0.5 : 5))),
+      isCompleted: false
+    };
+    this.setFriendQuests([newQuest, ...quests]);
+    return newQuest;
+  }
+
+  deleteLocalQuest(questId: string): void {
+    const quests = this.getFriendQuests().filter(q => q.id !== questId);
+    this.setFriendQuests(quests);
   }
 
   advanceFriendQuests(minutes: number, habits: number): void {
@@ -676,35 +708,13 @@ class LocalStorageAdapter {
     }
   }
 
-  // Cheers & Activity Feed
+  // Cheers & Activity Feed (Real cheers only; empty by default)
   getCheers(): CheerActivity[] {
     const raw = localStorage.getItem(STORAGE_KEYS.CHEERS);
-    if (!raw) {
-      const defaultCheers: CheerActivity[] = [
-        {
-          id: 'cheer_1',
-          senderName: 'Nirvan Singh',
-          senderAvatar: '⚡',
-          recipientName: 'You',
-          type: 'high_five',
-          message: 'Sent you a high-five for starting strong this week! 🎉',
-          timestamp: Date.now() - 3600000 * 2
-        },
-        {
-          id: 'cheer_2',
-          senderName: 'Baljeet Singh',
-          senderAvatar: '🚀',
-          recipientName: 'Shweta Sucharia',
-          type: 'streak_fire',
-          message: 'Congratulated Shweta on a 14-day study streak! 🔥',
-          timestamp: Date.now() - 3600000 * 5
-        }
-      ];
-      this.setCheers(defaultCheers);
-      return defaultCheers;
-    }
+    if (!raw) return [];
     try {
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
@@ -713,38 +723,6 @@ class LocalStorageAdapter {
   setCheers(cheers: CheerActivity[]): void {
     localStorage.setItem(STORAGE_KEYS.CHEERS, JSON.stringify(cheers.slice(0, 50)));
     this.notifyChange();
-  }
-
-  sendCheer(friendId: string, type: 'high_five' | 'streak_fire' | 'nudge'): boolean {
-    const friends = this.getFriends();
-    const target = friends.find(f => f.id === friendId);
-    if (!target) return false;
-
-    target.cheersReceived = (target.cheersReceived || 0) + 1;
-    this.setFriends(friends);
-
-    const cheers = this.getCheers();
-    const profile = this.getProfile();
-    const myName = profile.displayName || 'You';
-
-    const msg = type === 'high_five' 
-      ? `Sent a high-five to ${target.displayName}! 🎉` 
-      : type === 'streak_fire' 
-      ? `Sent fire encouragement to ${target.displayName}! 🔥` 
-      : `Sent a friendly study reminder to ${target.displayName}! 🔔`;
-
-    const newCheer: CheerActivity = {
-      id: `c_${Date.now()}`,
-      senderName: myName,
-      senderAvatar: '⚡',
-      recipientName: target.displayName,
-      type,
-      message: msg,
-      timestamp: Date.now()
-    };
-
-    this.setCheers([newCheer, ...cheers]);
-    return true;
   }
 
   // Clear user data upon sign-out to prevent data leak across accounts
@@ -756,6 +734,8 @@ class LocalStorageAdapter {
     localStorage.removeItem(STORAGE_KEYS.TASKS);
     localStorage.removeItem(STORAGE_KEYS.FOCUS_LOGS);
     localStorage.removeItem(STORAGE_KEYS.STREAK);
+    localStorage.removeItem(STORAGE_KEYS.FRIENDS);
+    localStorage.removeItem(STORAGE_KEYS.QUESTS);
     localStorage.removeItem(STORAGE_KEYS.CHEERS);
     localStorage.removeItem('cadence_sync_mutation_queue_v1');
     localStorage.removeItem('cadence_last_sync_timestamp_v1');

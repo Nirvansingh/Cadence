@@ -123,4 +123,27 @@ describe('LocalStorageAdapter - Baseline Data Preservation & Serialization', () 
     const badRestore = storage.importBackup('not-json');
     expect(badRestore).toBe(false);
   });
+
+  it('contains zero mock friends, quests, or cheers and advances real solo quests', () => {
+    const friends = storage.getFriends();
+    expect(friends).toHaveLength(1);
+    expect(friends[0].isCurrentUser).toBe(true);
+    expect(friends[0].cheersReceived).toBe(0);
+    expect(storage.getFriendQuests()).toEqual([]);
+    expect(storage.getCheers()).toEqual([]);
+
+    const quest = storage.createLocalQuest({
+      title: 'Deep Focus Week',
+      description: '',
+      targetMetric: 'minutes',
+      targetGoal: 120
+    });
+    expect(quest.isSolo).toBe(true);
+    expect(quest.currentProgress).toBe(0);
+
+    storage.addFocusLog(60);
+    const updated = storage.getFriendQuests();
+    expect(updated[0].currentProgress).toBe(60);
+    expect(updated[0].isCompleted).toBe(false);
+  });
 });
